@@ -27,6 +27,7 @@ return [
         'https://underpass.up.railway.app',
         'https://underpass-demo.up.railway.app',
         'http://localhost:5173',
+        ...array_filter(explode(',', (string) env('CORS_EXTRA_ORIGINS', ''))),
     ],
 
     'allowed_origins_patterns' => [],
