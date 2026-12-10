@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: underpass-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: array
+      - key: APP_KEY            # php artisan key:generate --show
+        sync: false
+      - key: APP_URL            # https://<service>.onrender.com
+        sync: false
+      - key: DB_URL             # Neon connection string (postgresql://...)
+        sync: false
+      - key: CORS_EXTRA_ORIGINS # Amplify URL, e.g. https://main.xxxx.amplifyapp.com
+        sync: false
+      - key: PASSPORT_PRIVATE_KEY # keep keys stable across restarts (free tier has no disk)
+        sync: false
+      - key: PASSPORT_PUBLIC_KEY
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
