@@ -127,7 +127,7 @@ test('logout revokes the token and clears the cookie so the pre-logout cookie is
     $preLogoutCookie = $login->getCookie(AuthCookie::cookieName(), false)->getValue();
 
     $logout = $this->withCredentials()
-        ->withHeader('Origin', 'https://underpass.up.railway.app')
+        ->withHeader('Origin', 'https://underpass.example.app')
         ->withUnencryptedCookie(AuthCookie::cookieName(), $preLogoutCookie)
         ->postJson('/api/v1/logout');
 
@@ -216,7 +216,7 @@ test('a valid cookie on a state-changing route with an allowed Origin header sti
     $cookie = $login->getCookie(AuthCookie::cookieName(), false)->getValue();
 
     $response = $this->withCredentials()
-        ->withHeader('Origin', 'https://underpass.up.railway.app')
+        ->withHeader('Origin', 'https://underpass.example.app')
         ->withUnencryptedCookie(AuthCookie::cookieName(), $cookie)
         ->postJson('/api/v1/logout');
 

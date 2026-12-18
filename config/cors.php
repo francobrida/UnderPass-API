@@ -8,8 +8,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | Explicit allowlist of origins permitted to make cross-origin requests
-    | to this API. Only the known prod, demo, and local dev frontends are
-    | listed here — no wildcard, no pattern matching. See CORS-01.
+    | to this API. Local dev is hardcoded; deployed frontends come from the
+    | CORS_EXTRA_ORIGINS env var — no wildcard, no pattern matching. See CORS-01.
     |
     | supports_credentials is enabled so the allowlisted frontends may send
     | and receive the httpOnly auth cookie cross-origin (CORS-02). This is
@@ -24,9 +24,9 @@ return [
     'allowed_methods' => ['*'],
 
     'allowed_origins' => [
-        'https://underpass.up.railway.app',
-        'https://underpass-demo.up.railway.app',
         'http://localhost:5173',
+        // Deployed frontends (e.g. the AWS Amplify URL): exact origins, comma-separated.
+        ...array_filter(array_map('trim', explode(',', (string) env('CORS_EXTRA_ORIGINS', '')))),
     ],
 
     'allowed_origins_patterns' => [],

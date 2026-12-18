@@ -4,7 +4,6 @@
 
 UnderPass is a specialized REST API designed for the management and community-driven curation of electronic music events within the Barcelona local scene. It features a unique trust-based verification system, physical attendance validation via QR/Stamps, and a qualitative feedback loop.
 
-[![Deploy on Railway](https://railway.app/button.svg)](https://underpass-api-production.up.railway.app/api/v1/)
 
 ---
 
@@ -38,7 +37,7 @@ The API follows RESTful conventions, is fully versioned under `/api/v1/`, and us
 * **Database:** MySQL 8.0
 * **Documentation:** Scribe + Scalar (Interactive UI)
 * **Containerization:** Docker + Docker Compose
-* **Deployment:** Railway (Nginx)
+* **Deployment:** Docker (Nginx + PHP-FPM) on Render, Neon Postgres; frontend on AWS Amplify
 
 ---
 
@@ -74,11 +73,6 @@ The project follows a rigorous testing strategy to ensure all endpoints are func
 * **Run Tests Locally:**
     ```bash
     php artisan test
-    ```
-* **Run Tests on Production (Railway):**
-    You can trigger tests directly on the container via Railway CLI:
-    ```bash
-    railway run php artisan test
     ```
 
 ---
@@ -189,16 +183,23 @@ The project includes a multi-container setup via Docker Compose.
 ```bash
 docker-compose up -d --build
 ```
-### Production & Demo Environments (Railway)
-This API is served via **Nginx** on two separate environments:
+### Deployment (Render + Neon, free tier)
+The previous Railway deployments were taken down. The API is a Docker web service (Nginx + PHP-FPM) defined in [`render.yaml`](render.yaml); the database is a free [Neon](https://neon.tech) Postgres; the React frontend is hosted on AWS Amplify.
 
-**🧪 Demo Environment (Full Seed & Test Accounts):**
-* **Live API:** `https://underpass-demo.up.railway.app/api/v1/`
-* **Live Docs:** `https://underpass-demo.up.railway.app/docs`
+1. **Database:** create a Neon project and copy its connection string (`postgresql://…?sslmode=require`).
+2. **API:** in Render choose *New → Blueprint* pointing at this repo, then fill the variables marked `sync: false`:
+   * `APP_KEY` — `php artisan key:generate --show`
+   * `DB_URL` — the Neon connection string
+   * `APP_URL` — the Render service URL
+   * `CORS_EXTRA_ORIGINS` — the Amplify frontend origin (exact, comma-separated for several)
+   * `PASSPORT_PRIVATE_KEY` / `PASSPORT_PUBLIC_KEY` — run `php artisan passport:keys` once locally and paste the contents of `storage/oauth-*.key`. Free instances have no disk and restart after idling, so without fixed keys every user is logged out on each wake-up.
+   * `CLOUDINARY_URL` — flyer uploads
+3. **Seed (demo data):** the container only runs `migrate`. Seed once from your machine with `DB_CONNECTION=pgsql DB_URL=<neon-url> php artisan db:seed` (see [Demo Accounts](#-demo-accounts)).
+4. **Frontend:** see the web repo README (Amplify + `VITE_API_BASE_URL`).
 
-**🚀 Production Environment (Clean State):**
-* **Live API:** `https://underpass-api-production.up.railway.app/api/v1/`
-* **Live Docs:** `https://underpass-api-production.up.railway.app/docs`
+> Free Render services sleep after ~15 min idle; the first request takes about a minute to wake the API.
+
+**Live URLs:** _pending first deploy_ (`/api/v1/` for the API, `/docs` for the interactive docs).
 
 ---
 
